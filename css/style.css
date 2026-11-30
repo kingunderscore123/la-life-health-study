@@ -255,7 +255,7 @@ details.section[open] > summary { border-bottom: 1px solid var(--line-soft); }
 .section-body li.l1 { margin-left: 1em; color: var(--muted); }
 .section-body .num .n { font-weight: 600; color: var(--accent); }
 .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 12px; border: 1px solid var(--line-soft); -webkit-overflow-scrolling: touch; }
-table { border-collapse: collapse; width: 100%; min-width: 440px; font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { border-bottom: 1px solid var(--line-soft); padding: 9px 11px; text-align: left; vertical-align: top; }
 th { background: var(--panel-2); position: sticky; top: 0; }
 tbody tr:nth-child(even) td { background: var(--zebra); }
@@ -341,3 +341,88 @@ body.focus-mode .flash-screen { max-width: 760px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Rebuilt lessons: callouts, examples, memory tricks, quick review, side-by-side tables ---------- */
+.section-body h4 { margin: 18px 0 6px; font-size: 1.02rem; }
+.section-body ol { padding-left: 1.4em; }
+.callout.tip { border-left-color: var(--accent); }
+.callout.warn { border-left-color: var(--warn); }
+.callout.warn .callout-label { color: var(--warn); }
+.callout.la { border-left-color: #7C3AED; background: color-mix(in srgb, #7C3AED 8%, var(--panel)); }
+.callout.la .callout-label { color: #6D28D9; }
+.callout.info .callout-label { color: var(--accent); }
+.callout.tip .callout-label { color: var(--accent); }
+.callout-label { display: inline-block; margin-right: 6px; }
+.example, .memory { border-radius: 14px; padding: 12px 16px; margin: 14px 0; border: 1px solid var(--line-soft); }
+.example { background: color-mix(in srgb, var(--accent-fill) 7%, var(--panel)); }
+.memory { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); }
+.example-label, .memory-label { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin-right: 6px; color: var(--accent-2); }
+.memory-label { color: var(--gold-text); }
+.quick { border: 2px dashed var(--line-soft); border-radius: 14px; padding: 10px 16px; margin: 14px 0; }
+.quick-title { margin: 0 0 4px; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .6px; color: var(--accent-2); }
+.quick ul { margin: 0; padding-left: 1.2em; }
+.quick li { margin: 4px 0; }
+.compare { margin: 14px 0; }
+.compare-title { font-weight: 700; margin: 0 0 6px; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.table-wrap table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.table-wrap table.wide { min-width: 560px; }
+.table-wrap th, .table-wrap td { border: 1px solid var(--line-soft); padding: 8px 10px; text-align: left; vertical-align: top; }
+.table-wrap thead th { background: var(--panel-2); }
+.table-wrap tbody th { background: var(--zebra); font-weight: 600; }
+.sec-meta { margin-top: 12px; }
+.obj { display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: .78rem; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-soft); background: var(--panel-2); }
+.qc { margin: 14px 0 4px; padding: 12px; border-radius: 14px; background: var(--panel-2); }
+.qc .qcard { box-shadow: none; }
+.qc-head { margin-bottom: 6px; }
+.lesson-link { margin-top: 8px; }
+
+/* ---------- Study guide ---------- */
+.exam-facts { display: flex; gap: 12px; flex-wrap: wrap; }
+.exam-facts > div { flex: 1 1 100px; text-align: center; padding: 10px; border-radius: 12px; background: var(--panel-2); }
+.exam-facts strong { display: block; font-size: 1.6rem; }
+.exam-facts span { font-size: .85rem; color: var(--muted); }
+.steps { margin: 12px 0 0; padding-left: 1.3em; }
+.domain-list { display: grid; gap: 12px; margin-top: 14px; }
+.domain-card .weight { font-size: 1.5rem; font-weight: 800; min-width: 3.2em; color: var(--accent); }
+.domain-card .grow { flex: 1 1 auto; min-width: 0; }
+.domain-name { font-weight: 700; font-size: 1.05rem; }
+.row.wrap { flex-wrap: wrap; }
+.plain.two-col { columns: 2 260px; }
+details.objective summary { line-height: 1.4; }
+.bar.good > span { background: var(--good); }
+.bar.bad > span { background: var(--bad); }
+
+/* ---------- Mock exam ---------- */
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.warn-panel { border-color: var(--warn); margin-top: 14px; }
+.mock-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; background: var(--surface-glass); padding: 8px 0; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.timer .low, #mkTime.low { color: var(--bad); }
+.mock-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.qnum { width: 40px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.qnum.done { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.qnum.flag { box-shadow: inset 0 0 0 3px var(--warn); }
+.qnum.here { outline: 3px solid var(--ring); outline-offset: 1px; }
+.btn.warn { border-color: var(--warn); color: var(--warn); }
+.col-btns { display: grid; gap: 8px; }
+.ring.good { background: conic-gradient(var(--good) calc(var(--p) * 1%), var(--track) 0); }
+.ring.bad { background: conic-gradient(var(--bad) calc(var(--p) * 1%), var(--track) 0); }
+.dom-table .barcell { width: 30%; min-width: 90px; }
+.miss-list li { margin: 6px 0; }
+.review-choices { padding-left: 1.6em; }
+.review-choices li { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; }
+.review-choices li.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--panel)); }
+.review-choices li.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--panel)); }
+.review-choices .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-left: 6px; color: var(--muted); }
+.qcard.review { margin-top: 14px; }
+@media (max-width: 640px) {
+  .table-wrap table { font-size: .88rem; }
+  .table-wrap th, .table-wrap td { padding: 6px 7px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  .domain-card .weight { font-size: 1.2rem; min-width: 2.6em; }
+  .qnum { width: 44px; height: 44px; }
+  .mock-bar .btn { min-height: 40px; }
+}
+
+/* Mock exam: hide the progress HUD while answering */
+body.exam-mode #hud { display: none; }

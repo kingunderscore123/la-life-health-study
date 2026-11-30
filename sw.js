@@ -1,5 +1,5 @@
 // Service worker: caches the whole study app so it works offline after the first visit.
-const CACHE = 'la-lh-study-v4';
+const CACHE = 'la-lh-study-v6';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const FILES = [
   './data/lessons.js',
   './data/content.js',
   './data/games.js',
+  './data/guide.js',
+  './js/ui/screens-guide.js',
+  './js/ui/screens-mock.js',
   './js/core/store.js',
   './js/core/learning.js',
   './js/core/content-index.js',

@@ -21,6 +21,8 @@
       dailyGoal: 60,
       bests: {},           // game key -> best score/time
       mocks: [],
+      mockAttempts: [],    // full mock attempts: {id, date, set, ids[], picks[], score, total, secondsUsed, submitted}
+      mockDraft: null,     // an unfinished mock (resumes after a refresh)
       sessions: 0,
       settings: { sessionMinutes: 10, focus: false }
     };

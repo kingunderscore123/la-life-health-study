@@ -42,7 +42,8 @@
         '<div class="stat-line"><span>Questions answered</span><strong>' + Object.keys(st.items).length + '</strong></div>' +
         '<div class="row mt"><a class="btn small" href="#/games">Play a game</a><a class="btn small" href="#/achievements">Achievements</a></div></div>' +
       '</div>';
-    html += '<h2 class="section-title">Chapters</h2><p class="small muted">Biggest exam domain: Louisiana insurance regulation, 23% of the PSI Series 103 outline. It lives in the <a href="#/lesson/addendum">Addendum</a>.</p><div class="unit-grid">';
+    html += '<div class="panel mt"><p class="eyebrow">Start here</p><div class="row wrap"><a class="btn primary" href="#/guide">Study guide (exam map)</a><a class="btn" href="#/lesson/la1">Louisiana law lessons</a><a class="btn" href="#/mock">Full mock exam</a></div><p class="small muted mt">Biggest exam domain: Louisiana insurance regulation, 23% of the PSI Series 103 outline (about 35 of 150 questions).</p></div>';
+    html += '<h2 class="section-title">Lessons</h2><div class="unit-grid">';
     C().UNIT_ORDER.forEach(function (u) {
       var lesson = C().lessons.filter(function (l) { return l.id === u; })[0];
       if (!lesson) return; // exam-only sets (mock, practice) are not chapters
@@ -66,10 +67,14 @@
 
   // ---------- LESSONS ----------
   function lessonsIndex() {
-    var html = '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Learn</p><h1>Lessons</h1></div></div><div class="lesson-list">';
+    var html = '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Learn</p><h1>Lessons</h1></div></div>' +
+      '<p class="small muted">Short sections, each with an example, a memory trick, a quick review, and a 3-question quick check. Not sure where to start? Use the <a href="#/guide">Study guide</a>: it sorts topics by how much of the exam they are worth.</p><div class="lesson-list">';
+    var group = '';
     C().lessons.forEach(function (l) {
+      var g = /^la\d/.test(l.id) ? 'Louisiana law (23% of the exam; not in the course chapters)' : 'Course chapters';
+      if (g !== group) { group = g; html += '<h2 class="section-title">' + esc(g) + '</h2>'; }
       var p = unitProgress(l.id);
-      html += '<a class="lesson-row" href="#/lesson/' + esc(l.id) + '"><div><strong>' + esc(l.title) + '</strong></div><span class="chip">' + p.read + '/' + p.total + ' read</span>' + U().bar(p.readPct, 'slim wide') + '</a>';
+      html += '<a class="lesson-row" href="#/lesson/' + esc(l.id) + '"><div><strong>' + esc(l.title) + '</strong><div class="small muted">' + (l.sections || []).length + ' sections' + (l.minutes ? ' · about ' + l.minutes + ' min' : '') + '</div></div><span class="chip">' + p.read + '/' + p.total + ' read</span>' + U().bar(p.readPct, 'slim wide') + '</a>';
     });
     html += '<a class="lesson-row" href="#/reference"><div><strong>Reference</strong> · study plan and cheat sheet</div><span class="chip">Reference</span></a></div></section>';
     return html;
@@ -91,7 +96,9 @@
       var read = !!store().read[s.id];
       html += '<details class="section" data-section="' + esc(s.id) + '" id="' + esc(s.id) + '"' + (open ? ' open' : '') + '>' +
         '<summary>' + esc(s.title) + (read ? ' <span class="chip good small">read</span>' : '') + '</summary>' +
-        '<div class="section-body">' + s.html + '<div class="row mt"><button class="btn small ' + (read ? 'good' : 'primary') + '" data-act="toggle-read" data-section="' + esc(s.id) + '" aria-pressed="' + read + '">' + (read ? 'Marked as read' : 'Mark as read (+15 XP)') + '</button></div></div></details>';
+        '<div class="section-body">' + s.html +
+        (C().itemsForSection && C().itemsForSection(s.id).length ? '<div class="qc" id="qc-' + esc(s.id) + '"><button class="btn small" data-act="qc-start" data-section="' + esc(s.id) + '">Quick check (' + Math.min(3, C().itemsForSection(s.id).length) + (Math.min(3, C().itemsForSection(s.id).length) === 1 ? ' question' : ' questions') + ')</button></div>' : '') +
+        '<div class="row mt"><button class="btn small ' + (read ? 'good' : 'primary') + '" data-act="toggle-read" data-section="' + esc(s.id) + '" aria-pressed="' + read + '">' + (read ? 'Marked as read' : 'Mark as read (+15 XP)') + '</button></div></div></details>';
     });
     html += '<div class="row mt">' + (prev ? '<a class="btn" href="#/lesson/' + esc(prev.id) + '">' + esc(prev.short) + '</a>' : '') + '<span class="spacer"></span>' + (next ? '<a class="btn primary" href="#/lesson/' + esc(next.id) + '">' + esc(next.short) + '</a>' : '') + '</div></section>';
     return html;
@@ -149,8 +156,8 @@
 
   function help() {
     return '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Guide</p><h1>How to use the app</h1></div></div>' +
-      '<div class="panel"><h3>Start here</h3><ol class="steps"><li>Dashboard: choose a session length (5, 10, 15, or 30 minutes).</li><li>Lessons: read one section, then mark it as read.</li><li>Games: boss battles, speed rounds, sorting, and matching. Each one trains exam knowledge.</li><li>Mock exam: timed practice, graded at the end.</li></ol></div>' +
-      '<div class="panel mt"><h3>Keyboard</h3><ul class="plain"><li><span class="kbd">A</span>–<span class="kbd">F</span> choose an answer</li><li><span class="kbd">T</span> / <span class="kbd">F</span> true or false (speed round)</li><li><span class="kbd">Space</span> flip a card · <span class="kbd">1</span>–<span class="kbd">4</span> rate a card</li><li><span class="kbd">Enter</span> submit a typed answer</li></ul></div>' +
+      '<div class="panel"><h3>Start here</h3><ol class="steps"><li>Study guide: every topic on the PSI outline, sorted by how many exam questions it is worth, with a quick review and links to the full lesson.</li><li>Lessons: read one short section, try its 3-question quick check, then mark it as read.</li><li>Practice: 5-question rounds (Study guide), the mini quiz, flashcards, and games. Every answer is graded right away with a short explanation.</li><li>Mock exam: 150 questions in 160 minutes, weighted like the real exam. Answers stay hidden until you submit; then you get your score, domain breakdown, missed topics, explanations, and lesson links. Save and exit pauses the clock.</li></ol></div>' +
+      '<div class="panel mt"><h3>Keyboard</h3><ul class="plain"><li><span class="kbd">A</span>–<span class="kbd">D</span> choose an answer</li><li><span class="kbd">Enter</span> next question (5-question rounds)</li><li>Mock exam: <span class="kbd">←</span> <span class="kbd">→</span> move between questions, <span class="kbd">F</span> flag</li><li><span class="kbd">T</span> / <span class="kbd">F</span> true or false (speed round)</li><li><span class="kbd">Space</span> flip a card · <span class="kbd">1</span>–<span class="kbd">4</span> rate a card</li></ul></div>' +
       '<div class="panel mt"><h3>Your data</h3><p>Progress is saved on this computer automatically. Use Progress to export a backup.</p></div></section>';
   }
 

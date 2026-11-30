@@ -21,6 +21,12 @@
     return '<div class="small muted src-line">Source: ' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(name) + '</a>' : esc(name)) + '</div>';
   }
 
+  // "Review this in the lesson" link for any item that knows its lesson section.
+  function lessonLink(item) {
+    var l = item && item.section && LAS.core.content.sectionLink ? LAS.core.content.sectionLink(item.section) : null;
+    return l ? '<div class="small lesson-link">Review: <a href="' + esc(l.href) + '">' + esc(l.label) + '</a></div>' : '';
+  }
+
   function bar(p, cls) { return '<div class="bar ' + (cls || '') + '"><span style="width:' + Math.max(0, Math.min(100, p)) + '%"></span></div>'; }
 
   var toastTimer = null;
@@ -63,7 +69,8 @@
   function mcQuestion(container, item, onAnswer, opts) {
     opts = opts || {};
     var L = LAS.core.learning;
-    var order = shuffle(item.choices.map(function (c, i) { return { text: c, orig: i }; }));
+    var base = item.choices.map(function (c, i) { return { text: c, orig: i }; });
+    var order = item.fixed ? base : shuffle(base);
     var html = '<article class="qcard">' +
       '<div class="meta"><span class="chip">' + esc(LAS.core.content.unitName[item.unit] || '') + '</span><span class="chip ghost">' + esc(item.topic) + '</span>' + (item.kind === 'scenario' ? '<span class="chip scenario">Scenario</span>' : '') + '</div>';
     if (item.situation) html += '<p class="situation">' + esc(item.situation) + '</p>';
@@ -88,7 +95,7 @@
       xpPop(res.xp);
       var fb = container.querySelector('.fb');
       fb.innerHTML = '<div class="feedback ' + (correct ? 'ok' : 'no') + '"><strong>' + (correct ? 'Correct' : 'Not quite') + '.</strong> ' + esc(item.explain) +
-        (correct ? '' : '<div class="muted">Correct answer: ' + LETTERS[order.map(function (c) { return c.orig; }).indexOf(item.answer)] + ' · ' + esc(item.choices[item.answer]) + '</div>') + srcLink(item.source) + '</div>';
+        (correct ? '' : '<div class="muted">Correct answer: ' + LETTERS[order.map(function (c) { return c.orig; }).indexOf(item.answer)] + ' · ' + esc(item.choices[item.answer]) + '</div>') + lessonLink(item) + srcLink(item.source) + '</div>';
       renderHud();
       if (onAnswer) onAnswer(correct, res);
     }
@@ -106,6 +113,6 @@
   LAS.ui = LAS.ui || {};
   LAS.ui.components = {
     $: $, esc: esc, shuffle: shuffle, pct: pct, fmtTime: fmtTime, daysLeft: daysLeft, bar: bar,
-    toast: toast, xpPop: xpPop, hud: hud, renderHud: renderHud, mcQuestion: mcQuestion, LETTERS: LETTERS, srcLink: srcLink
+    toast: toast, xpPop: xpPop, hud: hud, renderHud: renderHud, mcQuestion: mcQuestion, LETTERS: LETTERS, srcLink: srcLink, lessonLink: lessonLink
   };
 })(window.LAS = window.LAS || {});

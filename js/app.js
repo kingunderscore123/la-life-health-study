@@ -9,7 +9,9 @@
   var store = function () { return LAS.core.store.get(); };
   var main = function () { return document.getElementById('app'); };
 
-  var NAV = ['dashboard', 'lessons', 'flashcards', 'recall', 'quiz', 'session', 'games', 'scenarios', 'mock', 'achievements', 'reference', 'progress', 'help'];
+  var GD = function () { return LAS.ui.guideScreens; };
+  var MS = function () { return LAS.ui.mockScreens; };
+  var NAV = ['dashboard', 'guide', 'lessons', 'flashcards', 'recall', 'quiz', 'session', 'games', 'scenarios', 'mock', 'achievements', 'reference', 'progress', 'help'];
 
   function setNav(name) {
     document.querySelectorAll('.nav a').forEach(function (a) {
@@ -18,17 +20,19 @@
     });
   }
 
-  function stop() { SS().clearTimers(); GS().clearTimers(); SS().resetKeys(); GS().resetKeys(); document.body.classList.remove('focus-mode'); }
+  function stop() { SS().clearTimers(); GS().clearTimers(); MS().clearTimers(); SS().resetKeys(); GS().resetKeys(); MS().resetKeys(); GD().resetKeys(); document.body.classList.remove('focus-mode'); document.body.classList.remove('exam-mode'); }
 
   function route() {
     var h = (location.hash || '#/dashboard').replace(/^#\/?/, '');
     var parts = h.split('/').map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var name = parts[0] || 'dashboard';
-    var arg = parts[1], arg2 = parts[2];
+    var arg = parts[1], arg2 = parts[2], arg3 = parts[3];
     stop();
     var out = '';
     switch (name) {
       case 'dashboard': out = CS().dashboard(); break;
+      case 'guide': out = GD().guide(arg); break;
+      case 'round': return finishRoute('guide', function () { GD().round(arg, arg2); });
       case 'lessons': out = CS().lessonsIndex(); break;
       case 'lesson': out = CS().lesson(arg, arg2); break;
       case 'reference': out = CS().reference(); break;
@@ -48,7 +52,7 @@
       case 'recall': return finishRoute('recall', function () { SS().recallSetup(arg); });
       case 'quiz': return finishRoute('quiz', function () { SS().quizSetup(arg); });
       case 'scenarios': return finishRoute('scenarios', function () { SS().scenariosSetup(arg); });
-      case 'mock': return finishRoute('mock', function () { SS().mockSetup(); });
+      case 'mock': return finishRoute('mock', function () { MS().route(arg, arg2, arg3); });
       case 'session': return finishRoute('session', function () { SS().sessionSetup(arg); });
       case 'focus': return finishRoute('session', function () { SS().sessionSetup(store().settings.sessionMinutes || 10); document.body.classList.add('focus-mode'); });
       default: out = CS().dashboard();
@@ -58,6 +62,8 @@
     U().renderHud();
     window.scrollTo && (function () { try { window.scrollTo(0, 0); } catch (e) { /* not supported */ } })();
     main().focus({ preventScroll: true });
+    // Deep links (#/lesson/<id>/<section>, #/guide/<domain>) land on the section itself.
+    if (name === 'lesson' && arg2) { var el = document.getElementById(arg2); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ } } }
   }
   function finishRoute(navName, fn) {
     setNav(navName);

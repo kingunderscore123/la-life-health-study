@@ -35,12 +35,28 @@
     var c = quiz[u]; if (!c) return;
     (c.questions || []).forEach(function (q, i) { if (validQ(q)) ITEMS.push(mkItem(u, 'q', i, q, 'question')); });
     (c.scenarios || []).forEach(function (q, i) { if (validQ(q)) ITEMS.push(mkItem(u, 's', i, q, 'scenario')); });
-    (c.flashcards || []).forEach(function (f, i) { if (f && f.front && f.back) CARDS.push({ id: u + ':c' + i, unit: u, front: f.front, back: f.back, topic: f.topic || 'General', memory: f.memory || '', source: f.source || '' }); });
+    (c.flashcards || []).forEach(function (f, i) { if (f && f.front && f.back) CARDS.push({ id: u + ':c' + i, unit: u, front: f.front, back: f.back, topic: f.topic || 'General', memory: f.memory || '', source: f.source || '', section: f.section || '' }); });
     (c.pairs || []).forEach(function (p) { if (p && p.term && p.match) PAIRS.push({ unit: u, term: p.term, match: p.match }); });
   });
+  // Items carry a stable id (from the unit file), the outline objective, its domain, and the lesson section that teaches it.
   function mkItem(u, t, i, q, kind) {
-    return { id: u + ':' + t + i, unit: u, topic: q.topic || 'General', kind: kind, situation: q.situation || '', q: q.q, choices: q.choices, answer: q.answer, explain: q.explain || '', source: q.source || '' };
+    return { id: q.id || (u + ':' + t + i), unit: u, topic: q.topic || 'General', kind: kind, situation: q.situation || '', q: q.q, choices: q.choices, answer: q.answer, explain: q.explain || '', source: q.source || '', objective: q.objective || '', domain: q.domain || '', section: q.section || '', fixed: !!q.fixed, scenarioLike: String(q.q || '').length >= 110 };
   }
+  // Mock exam bank: exam-style questions kept out of practice so the full mock stays fresh, plus the recovered original set.
+  var mockRaw = window.MOCKBANK || { pool: [], original: null };
+  var MOCK_POOL = (mockRaw.pool || []).filter(validQ).map(function (q) { return mkItem(q.unit, 'm', 0, q, 'question'); });
+  var MOCK_ORIGINAL = mockRaw.original && mockRaw.original.items ? mockRaw.original.items.filter(validQ).map(function (q) {
+    var it = mkItem(q.section ? q.section.split('-s')[0] : 'mockexam', 'o', 0, q, 'question'); it.status = q.status || ''; it.n = q.n; it.replaces = q.replaces || ''; return it;
+  }) : [];
+  // The learner's actual earlier attempt (course final exam), stored as original-wording twins with the recorded pick.
+  var prevRaw = mockRaw.previous || null;
+  var MOCK_PREVIOUS = prevRaw && prevRaw.items ? prevRaw.items.filter(validQ).map(function (q) {
+    var it = mkItem(q.section ? q.section.split('-s')[0] : 'previous', 'p', 0, q, 'question'); it.n = q.n; it.picked = q.picked; it.result = q.result; it.certainty = q.certainty; it.status = 'previous'; return it;
+  }) : [];
+  var GUIDE = window.GUIDE || { domains: [], exam: { questions: 150, pass: 70, minutes: 160 }, confusables: [] };
+  var DOMAINS = {}; (GUIDE.domains || []).forEach(function (d) { DOMAINS[d.id] = d; });
+  var SECTIONS = {}; lessons.forEach(function (l) { (l.sections || []).forEach(function (s) { SECTIONS[s.id] = { lesson: l.id, lessonShort: l.short, title: s.title }; }); });
+  function sectionLink(sid) { var s = SECTIONS[sid]; return s ? { href: '#/lesson/' + s.lesson + '/' + sid, label: s.lessonShort + ': ' + s.title } : null; }
 
   // Recall prompts from the guides' "Check yourself" sections (typed answer first, then reveal).
   var RECALL = recallRaw.map(function (r, i) { return { id: 'r' + i, unit: r.unit, unitTitle: r.unitTitle, q: r.q, a: r.a, source: r.src || '' }; });
@@ -88,6 +104,10 @@
     lessons: lessons, reference: reference, UNIT_ORDER: UNIT_ORDER, unitName: unitName, unitTitle: unitTitle,
     ITEMS: ITEMS, CARDS: CARDS, PAIRS: PAIRS, RECALL: RECALL, TF: TF, FILL: FILL,
     sortGroups: sortGroups, bossUnits: bossUnits,
+    MOCK_POOL: MOCK_POOL, MOCK_ORIGINAL: MOCK_ORIGINAL, mockOriginalInfo: mockRaw.original || null, MOCK_PREVIOUS: MOCK_PREVIOUS, mockPreviousInfo: prevRaw,
+    GUIDE: GUIDE, DOMAINS: DOMAINS, SECTIONS: SECTIONS, sectionLink: sectionLink,
+    itemsForSection: function (sid) { return ITEMS.filter(function (x) { return x.section === sid; }); },
+    itemsForDomain: function (d) { return ITEMS.filter(function (x) { return x.domain === d; }); },
     itemsForUnit: function (u) { return ITEMS.filter(function (x) { return x.unit === u; }); },
     cardsForUnit: function (u) { return CARDS.filter(function (x) { return x.unit === u; }); },
     hasUnit: function (u) { return UNIT_ORDER.indexOf(u) >= 0; }

@@ -1,4 +1,4 @@
-// Study screens: flashcards, active recall, mini quiz, personal sessions (with focus mode), scenarios, mock exam.
+// Study screens: flashcards, active recall, mini quiz, personal sessions (with focus mode), scenarios.
 // Namespace: window.LAS.ui.studyScreens. Each run function renders into the main area and wires its own events.
 (function (LAS) {
   'use strict';
@@ -208,7 +208,7 @@
   var sc = { scope: 'ALL', list: [], i: 0, score: 0 };
   function scenariosSetup(scope) {
     if (scope && C().hasUnit(scope)) sc.scope = scope;
-    var n = C().ITEMS.filter(function (x) { return x.kind === 'scenario' && (sc.scope === 'ALL' || x.unit === sc.scope); }).length;
+    var n = C().ITEMS.filter(function (x) { return (x.kind === 'scenario' || x.scenarioLike) && (sc.scope === 'ALL' || x.unit === sc.scope); }).length;
     main().innerHTML = '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Decisions</p><h1>Scenario challenges</h1></div></div>' +
       '<div class="panel"><label class="field">Chapter<select id="scScope">' + unitSelect(sc.scope, true) + '</select></label><p class="muted small">' + n + ' scenarios available.</p>' +
       '<div class="row"><button class="btn primary" id="scStart"' + (n ? '' : ' disabled') + '>Start (up to 10)</button></div></div></section>';
@@ -216,7 +216,7 @@
     document.getElementById('scStart').addEventListener('click', scenariosStart);
   }
   function scenariosStart() {
-    sc.list = U().shuffle(C().ITEMS.filter(function (x) { return x.kind === 'scenario' && (sc.scope === 'ALL' || x.unit === sc.scope); })).slice(0, 10);
+    sc.list = U().shuffle(C().ITEMS.filter(function (x) { return (x.kind === 'scenario' || x.scenarioLike) && (sc.scope === 'ALL' || x.unit === sc.scope); })).slice(0, 10);
     sc.i = 0; sc.score = 0; scenariosDraw();
   }
   function scenariosDraw() {
@@ -320,80 +320,7 @@
     U().renderHud();
   }
 
-  // ---------- MOCK EXAM ----------
-  // 150 questions / 160 minutes matches the PSI Series 103 content outline. The 150-question option uses the
-  // mock exam set, which is weighted to the outline's domain percentages.
-  var mk = { n: 150, minutes: 160, list: [], i: 0, answers: [], endAt: 0, submitted: false };
-  function mockSetup() {
-    main().innerHTML = '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Exam simulation</p><h1>Timed mock exam</h1></div></div>' +
-      '<div class="panel"><p class="muted">No feedback until you finish. The pass mark used here is 70%, the PSI pass mark.</p>' +
-      '<label class="field">Questions<select id="mkN">' + [150, 100, 50, 25].map(function (n) { return '<option value="' + n + '"' + (mk.n === n ? ' selected' : '') + '>' + (n === 150 ? '150 (full exam, like the real one)' : n) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="field">Time limit (minutes)<input id="mkMin" type="number" min="5" max="300" value="' + mk.minutes + '"></label>' +
-      '<p class="small muted">Question bank: ' + C().ITEMS.length + ' items. These are practice questions, not official PSI questions.</p>' +
-      '<div class="row"><button class="btn primary" id="mkStart">Start mock exam</button></div></div>' +
-      (store().mocks.length ? '<h2 class="section-title">Past mocks</h2>' + store().mocks.slice().reverse().map(function (m) { return '<div class="panel mb"><strong>' + esc(m.date) + '</strong> · ' + m.score + '/' + m.total + ' (' + U().pct(m.score, m.total) + '%)</div>'; }).join('') : '') + '</section>';
-    document.getElementById('mkStart').addEventListener('click', mockStart);
-    document.getElementById('mkN').addEventListener('change', function () {
-      var n = +this.value, mins = { 150: 160, 100: 107, 50: 53, 25: 27 }[n];
-      if (mins) document.getElementById('mkMin').value = mins;
-    });
-  }
-  function mockStart() {
-    mk.n = +document.getElementById('mkN').value;
-    mk.minutes = Math.max(5, +document.getElementById('mkMin').value || 60);
-    var fullSet = C().ITEMS.filter(function (x) { return x.unit === 'mockexam' && x.kind === 'question'; });
-    if (mk.n === 150 && fullSet.length >= 150) mk.list = U().shuffle(fullSet).slice(0, 150);
-    else mk.list = U().shuffle(C().ITEMS).slice(0, Math.min(mk.n, C().ITEMS.length));
-    mk.i = 0; mk.answers = []; mk.submitted = false; mk.endAt = Date.now() + mk.minutes * 60000;
-    clearTimers(); timers.push(setInterval(mockTick, 1000)); mockDraw();
-  }
-  function mockTick() {
-    var left = (mk.endAt - Date.now()) / 1000, el = document.getElementById('mkTimer');
-    if (el) { el.textContent = U().fmtTime(left); el.classList.toggle('urgent', left < 300); }
-    if (left <= 0 && !mk.submitted) { clearTimers(); mockFinish(true); }
-  }
-  function mockDraw() {
-    var it = mk.list[mk.i], sel = mk.answers[mk.i];
-    var html = '<section class="screen"><div class="row"><span class="timer" id="mkTimer">' + U().fmtTime((mk.endAt - Date.now()) / 1000) + '</span><span class="spacer"></span><span class="chip">' + (mk.i + 1) + ' / ' + mk.list.length + '</span><span class="chip">answered ' + mk.answers.filter(function (x) { return x !== undefined; }).length + '</span></div>' + U().bar(U().pct(mk.i, mk.list.length), 'slim wide mt');
-    html += '<article class="qcard"><div class="meta"><span class="chip">' + esc(C().unitName[it.unit] || '') + '</span></div>' + (it.situation ? '<p class="situation">' + esc(it.situation) + '</p>' : '') + '<h2 class="qtext">' + esc(it.q) + '</h2><div class="choices">' +
-      it.choices.map(function (c, i) { return '<button class="choice' + (sel === i ? ' picked' : '') + '" data-i="' + i + '" aria-pressed="' + (sel === i) + '"><span class="key">' + U().LETTERS[i] + '</span><span class="ctext">' + esc(c) + '</span></button>'; }).join('') + '</div></article>';
-    html += '<div class="row mt"><button class="btn" id="mkPrev"' + (mk.i === 0 ? ' disabled' : '') + '>Previous</button><span class="spacer"></span>' + (mk.i + 1 < mk.list.length ? '<button class="btn primary" id="mkNext">Next</button>' : '') + '<button class="btn good" id="mkSubmit">Finish and grade</button></div></section>';
-    main().innerHTML = html;
-    document.querySelectorAll('.choices .choice').forEach(function (b) { b.addEventListener('click', function () { mk.answers[mk.i] = +b.getAttribute('data-i'); mockDraw(); }); });
-    var p = document.getElementById('mkPrev'), n = document.getElementById('mkNext');
-    if (p) p.addEventListener('click', function () { mk.i = Math.max(0, mk.i - 1); mockDraw(); });
-    if (n) n.addEventListener('click', function () { mk.i = Math.min(mk.list.length - 1, mk.i + 1); mockDraw(); });
-    document.getElementById('mkSubmit').addEventListener('click', function () { if (window.confirm('Finish the mock exam now?')) mockFinish(false); });
-    keyTarget = function (e) { var idx = U().LETTERS.indexOf(e.key.toUpperCase()); if (idx >= 0 && idx < it.choices.length) { mk.answers[mk.i] = idx; mockDraw(); return true; } return false; };
-  }
-  function mockFinish(auto) {
-    if (mk.submitted) return;
-    mk.submitted = true; clearTimers(); keyTarget = null;
-    var score = 0, byUnit = {}, byTopic = {}, wrong = [];
-    mk.list.forEach(function (it, i) {
-      var ok = mk.answers[i] === it.answer; if (ok) score++;
-      var u = byUnit[it.unit] || (byUnit[it.unit] = { a: 0, c: 0 }); u.a++; if (ok) u.c++;
-      var t = byTopic[it.topic] || (byTopic[it.topic] = { a: 0, c: 0 }); t.a++; if (ok) t.c++;
-      L().recordItem(it, ok, { kind: 'mock' });
-      if (!ok) wrong.push({ it: it, given: mk.answers[i] });
-    });
-    var st = store();
-    st.mocks.push({ date: new Date().toLocaleString(), score: score, total: mk.list.length, minutes: mk.minutes });
-    var pctScore = U().pct(score, mk.list.length);
-    if (pctScore >= 70) L().checkAchievements({ kind: 'mock-70' }).forEach(function (a) { U().toast('Achievement unlocked: ' + a.name); });
-    LAS.core.store.save();
-    var html = '<section class="screen"><div class="panel center"><p class="eyebrow">' + (auto ? 'Time is up · ' : '') + 'Mock result</p><div class="stat">' + score + ' / ' + mk.list.length + '</div><p>' + pctScore + '% · ' + (pctScore >= 70 ? '<span class="chip good">at or above 70%</span>' : '<span class="chip bad">below 70%</span>') + '</p></div>';
-    html += '<h2 class="section-title">Breakdown by chapter</h2><div class="grid">' + Object.keys(byUnit).map(function (u) { var b = byUnit[u]; return '<div class="panel"><strong>' + esc(C().unitName[u]) + '</strong>' + U().bar(U().pct(b.c, b.a), 'slim') + '<p class="small muted">' + b.c + ' of ' + b.a + '</p></div>'; }).join('') + '</div>';
-    html += '<h2 class="section-title">Topics to review</h2><ul class="plain">' + Object.keys(byTopic).filter(function (t) { return byTopic[t].c < byTopic[t].a; }).sort(function (a, b) { return U().pct(byTopic[a].c, byTopic[a].a) - U().pct(byTopic[b].c, byTopic[b].a); }).slice(0, 10).map(function (t) { return '<li>' + esc(t) + ' · ' + byTopic[t].c + '/' + byTopic[t].a + '</li>'; }).join('') + '</ul>';
-    html += '<h2 class="section-title">Missed questions</h2>';
-    if (!wrong.length) html += '<p>No misses.</p>';
-    wrong.slice(0, 60).forEach(function (w) {
-      html += '<div class="panel mb"><div class="meta"><span class="chip">' + esc(C().unitName[w.it.unit]) + '</span><span class="chip ghost">' + esc(w.it.topic) + '</span></div><p><strong>' + esc(w.it.q) + '</strong></p><p class="small">Your answer: ' + (w.given === undefined ? 'no answer' : U().LETTERS[w.given] + ' ' + esc(w.it.choices[w.given])) + '</p><p class="small">Correct: <strong>' + U().LETTERS[w.it.answer] + ' ' + esc(w.it.choices[w.it.answer]) + '</strong></p><p class="small muted">' + esc(w.it.explain) + '</p>' + U().srcLink(w.it.source) + '</div>';
-    });
-    html += '<div class="row mt"><a class="btn primary" href="#/session/15">Build a session from my misses</a><a class="btn" href="#/mock">New mock</a></div></section>';
-    main().innerHTML = html;
-    U().renderHud();
-  }
+  // The full mock exam lives in screens-mock.js.
 
   // Keyboard routing for the active screen
   document.addEventListener('keydown', function (e) {
@@ -408,7 +335,7 @@
   LAS.ui.studyScreens = {
     clearTimers: clearTimers,
     flashSetup: flashSetup, recallSetup: recallSetup, quizSetup: quizSetup, scenariosSetup: scenariosSetup,
-    sessionSetup: sessionSetup, mockSetup: mockSetup,
+    sessionSetup: sessionSetup,
     resetKeys: function () { keyTarget = null; }
   };
 })(window.LAS = window.LAS || {});
