@@ -15,30 +15,33 @@
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">LH</span><span class="brand-text">LA Life &amp; Health</span></div>
-    <form class="search" id="searchForm" role="search">
-      <label class="sr-only" for="searchInput">Search the study material</label>
-      <input id="searchInput" type="search" placeholder="Search lessons, cards, questions" autocomplete="off">
-    </form>
-  </header>
-  <div id="hud"></div>
-  <nav class="nav" aria-label="Main">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
-    <a href="#/guide" data-nav="guide">Study guide</a>
-    <a href="#/lessons" data-nav="lessons">Lessons</a>
-    <a href="#/flashcards" data-nav="flashcards">Flashcards</a>
-    <a href="#/recall" data-nav="recall">Recall</a>
-    <a href="#/quiz" data-nav="quiz">Quiz</a>
-    <a href="#/session" data-nav="session">Study plan</a>
-    <a href="#/games" data-nav="games">Games</a>
-    <a href="#/scenarios" data-nav="scenarios">Scenarios</a>
-    <a href="#/mock" data-nav="mock">Mock exam</a>
-    <a href="#/achievements" data-nav="achievements">Achievements</a>
-    <a href="#/reference" data-nav="reference">Reference</a>
-    <a href="#/progress" data-nav="progress">Progress</a>
-    <a href="#/help" data-nav="help">Help</a>
-  </nav>
+  <!-- One sticky header block (top bar, progress HUD, nav). Sticky offsets are not hard-coded, so the pieces never overlap. -->
+  <div class="site-head">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">LH</span><span class="brand-text">LA Life &amp; Health</span></div>
+      <form class="search" id="searchForm" role="search">
+        <label class="sr-only" for="searchInput">Search the study material</label>
+        <input id="searchInput" type="search" placeholder="Search lessons, cards, questions" autocomplete="off">
+      </form>
+    </header>
+    <div id="hud"></div>
+    <nav class="nav" aria-label="Main">
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#/guide" data-nav="guide">Study guide</a>
+      <a href="#/lessons" data-nav="lessons">Lessons</a>
+      <a href="#/flashcards" data-nav="flashcards">Flashcards</a>
+      <a href="#/recall" data-nav="recall">Recall</a>
+      <a href="#/quiz" data-nav="quiz">Quiz</a>
+      <a href="#/session" data-nav="session">Study plan</a>
+      <a href="#/games" data-nav="games">Games</a>
+      <a href="#/scenarios" data-nav="scenarios">Scenarios</a>
+      <a href="#/mock" data-nav="mock">Mock exam</a>
+      <a href="#/achievements" data-nav="achievements">Achievements</a>
+      <a href="#/reference" data-nav="reference">Reference</a>
+      <a href="#/progress" data-nav="progress">Progress</a>
+      <a href="#/help" data-nav="help">Help</a>
+    </nav>
+  </div>
   <main id="app" tabindex="-1">
     <noscript><p>This app needs JavaScript.</p></noscript>
   </main>

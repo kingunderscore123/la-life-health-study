@@ -67,7 +67,8 @@
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+/* body must grow with its content: a fixed body height stops the sticky header block at the first screen. */
+html { height: 100%; }
 body {
   margin: 0; color: var(--text); background: var(--bg-grad); background-color: var(--bg);
   font: 16px/1.6 var(--font); min-height: 100vh;
@@ -92,8 +93,10 @@ button, [role="button"], summary, .choice, .tile, .bucket, .seg label { cursor: 
 .icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; display: inline-block; flex: 0 0 auto; }
 
 /* ---------- Top bar ---------- */
+/* The top bar, progress HUD and nav sit in one sticky block (.site-head), so they stay in order when scrolling. */
+.site-head { position: sticky; top: 0; z-index: 30; }
 .topbar {
-  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   padding: 10px 18px; background: var(--surface-glass); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft);
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .3px; }
@@ -105,7 +108,7 @@ button, [role="button"], summary, .choice, .tile, .bucket, .seg label { cursor: 
 .search input { width: 100%; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); min-height: 44px; }
 
 /* ---------- HUD ---------- */
-#hud { position: sticky; top: 58px; z-index: 25; background: var(--surface-glass); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-soft); }
+#hud { background: var(--surface-glass); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-soft); }
 .hud { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1fr; gap: 14px; padding: 10px 18px; max-width: 1200px; margin: 0 auto; align-items: center; }
 .hud-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hud-badge { display: inline-block; font-weight: 700; background: var(--gold); color: #1B1200; border-radius: 8px; padding: 1px 8px; width: max-content; }
@@ -128,7 +131,7 @@ button, [role="button"], summary, .choice, .tile, .bucket, .seg label { cursor: 
 @keyframes xpfloat { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
 
 /* ---------- Navigation ---------- */
-.nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line-soft); scrollbar-width: thin; position: sticky; top: 146px; z-index: 20; }
+.nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line-soft); scrollbar-width: thin; }
 .nav a {
   flex: 0 0 auto; padding: 8px 13px; border-radius: 999px; color: var(--text); border: 1px solid transparent; white-space: nowrap;
   min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; transition: background .2s var(--ease), border-color .2s;
@@ -321,14 +324,12 @@ body.focus-mode .flash-screen { max-width: 760px; }
 @media (max-width: 980px) {
   .hud { grid-template-columns: 1fr 1fr; }
   .grid-hero { grid-template-columns: 1fr; }
-  .nav { top: 176px; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .topbar { padding: 8px 12px; }
+  .topbar { padding: 8px 12px; position: sticky; top: 0; z-index: 30; }
+  .site-head { display: contents; } /* phones: only the top bar stays on screen; the HUD and nav scroll away */
   .search { max-width: none; flex-basis: 100%; margin-left: 0; }
-  #hud { top: 0; position: static; }
-  .nav { top: 0; position: static; }
   .hud { grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px; }
   .match-grid { grid-template-columns: 1fr; }
   .rate-row { grid-template-columns: repeat(2, 1fr); }
@@ -424,5 +425,6 @@ details.objective summary { line-height: 1.4; }
   .mock-bar .btn { min-height: 40px; }
 }
 
-/* Mock exam: hide the progress HUD while answering */
-body.exam-mode #hud { display: none; }
+/* Mock exam: hide the header, nav and progress HUD while answering. The exam bar (timer, Save and exit, Submit) is sticky at the top of the page; the sticky header and nav were covering it. */
+body.exam-mode .topbar, body.exam-mode .nav, body.exam-mode #hud { display: none; }
+body.exam-mode main#app { padding-top: 12px; }
