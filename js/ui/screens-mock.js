@@ -147,10 +147,11 @@
         '<h2 class="qtext">' + esc(it.q) + '</h2><ol class="review-choices" type="A">' + it.choices.map(function (c, j) {
           var cls = j === it.answer ? 'right' : (j === it.picked ? 'wrong' : '');
           return '<li class="' + cls + '">' + esc(c) + (j === it.picked ? ' <span class="tag">your answer</span>' : '') + (j === it.answer ? ' <span class="tag">correct</span>' : '') + '</li>';
-        }).join('') + '</ol><div class="feedback ' + (ok ? 'ok' : 'no') + '">' + esc(it.explain) + U().lessonLink(it) + U().srcLink(it.source) + '</div></article>';
+        }).join('') + '</ol><div class="feedback ' + (ok ? 'ok' : 'no') + '">' + esc(it.explain) + U().lessonLink(it) + U().srcLink(it.source) + (it.why ? '<button type="button" class="btn ghost why-btn" aria-expanded="true">Hide why</button>' + U().whyHtml(it, null) : '') + '</div></article>';
     });
     if (!shown) html += '<div class="panel">Nothing to show here.</div>';
     main().innerHTML = html + '</section>';
+    main().querySelectorAll('article.qcard.review').forEach(function (el) { U().wireWhy(el); });
   }
 
   function start(set) {
@@ -309,11 +310,12 @@
         '<h2 class="qtext">' + esc(it.q) + '</h2><ol class="review-choices" type="A">' + it.choices.map(function (c, j) {
           var cls = j === it.answer ? 'right' : (j === pick ? 'wrong' : '');
           return '<li class="' + cls + '">' + esc(c) + (j === pick ? ' <span class="tag">your answer</span>' : '') + (j === it.answer ? ' <span class="tag">correct</span>' : '') + '</li>';
-        }).join('') + '</ol><div class="feedback ' + (ok ? 'ok' : 'no') + '">' + esc(it.explain) + U().lessonLink(it) + U().srcLink(it.source) + '</div></article>';
+        }).join('') + '</ol><div class="feedback ' + (ok ? 'ok' : 'no') + '">' + esc(it.explain) + U().lessonLink(it) + U().srcLink(it.source) + (it.why ? '<button type="button" class="btn ghost why-btn" aria-expanded="true">Hide why</button>' + U().whyHtml(it, null) : '') + '</div></article>';
     });
     if (!shown) html += '<div class="panel">Nothing to show here.</div>';
     html += '</section>';
     main().innerHTML = html;
+    main().querySelectorAll('article.qcard.review').forEach(function (el) { U().wireWhy(el); });
   }
 
   function route(arg, arg2, arg3) {

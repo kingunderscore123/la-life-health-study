@@ -428,3 +428,14 @@ details.objective summary { line-height: 1.4; }
 /* Mock exam: hide the header, nav and progress HUD while answering. The exam bar (timer, Save and exit, Submit) is sticky at the top of the page; the sticky header and nav were covering it. */
 body.exam-mode .topbar, body.exam-mode .nav, body.exam-mode #hud { display: none; }
 body.exam-mode main#app { padding-top: 12px; }
+
+/* "Why?" panel: one plain-words line per answer choice */
+.why-btn { margin-top: 10px; }
+.why-panel { margin-top: 10px; border: 1px solid var(--line, #d0d7de); border-radius: 10px; padding: 10px 12px; background: var(--panel, transparent); }
+.why-panel[hidden] { display: none; }
+.why-title { margin: 0 0 6px; font-weight: 600; }
+.why-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.why-row { display: flex; gap: 10px; align-items: flex-start; }
+.why-row .key { flex: 0 0 auto; font-weight: 700; min-width: 1.6em; text-align: center; border-radius: 6px; padding: 2px 4px; }
+.why-right .key { background: #dcfce7; color: #14532d; }
+.why-wrong .key { background: #fee2e2; color: #7f1d1d; }

@@ -64,6 +64,28 @@
   }
   function renderHud() { var h = $('#hud'); if (h) h.innerHTML = hud(); }
 
+  // "Why?" panel: one simple metaphor line per answer choice (the right one first to read, then every wrong one).
+  // order: display order as [{orig}], or null for the original order.
+  function whyHtml(item, order) {
+    if (!item || !Array.isArray(item.why)) return '';
+    var idx = order ? order.map(function (c) { return c.orig; }) : item.choices.map(function (c, i) { return i; });
+    var rows = idx.map(function (orig, pos) {
+      var right = orig === item.answer;
+      return '<li class="why-row ' + (right ? 'why-right' : 'why-wrong') + '"><span class="key">' + LETTERS[pos] + '</span><div><strong>' + (right ? 'Right' : 'Wrong') + '.</strong> ' + esc(item.why[orig]) + '</div></li>';
+    }).join('');
+    return '<div class="why-panel"><p class="why-title">Why? Every choice, in plain words:</p><ol class="why-list">' + rows + '</ol></div>';
+  }
+  // Wires the Show/Hide button that sits next to a why panel inside `root`.
+  function wireWhy(root) {
+    var wb = root.querySelector('.why-btn'), wp = root.querySelector('.why-panel');
+    if (!wb || !wp) return;
+    wb.addEventListener('click', function () {
+      wp.hidden = !wp.hidden;
+      wb.textContent = wp.hidden ? 'Show why' : 'Hide why';
+      wb.setAttribute('aria-expanded', String(!wp.hidden));
+    });
+  }
+
   // Multiple-choice question. The answer is hidden until the student picks one (never revealed before an attempt).
   // Choices are shuffled so the correct letter is random. Keys A to F choose; feedback is immediate.
   function mcQuestion(container, item, onAnswer, opts) {
@@ -96,6 +118,10 @@
       var fb = container.querySelector('.fb');
       fb.innerHTML = '<div class="feedback ' + (correct ? 'ok' : 'no') + '"><strong>' + (correct ? 'Correct' : 'Not quite') + '.</strong> ' + esc(item.explain) +
         (correct ? '' : '<div class="muted">Correct answer: ' + LETTERS[order.map(function (c) { return c.orig; }).indexOf(item.answer)] + ' · ' + esc(item.choices[item.answer]) + '</div>') + lessonLink(item) + srcLink(item.source) + '</div>';
+      if (item.why) {
+        fb.insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost why-btn" aria-expanded="true">Hide why</button>' + whyHtml(item, order));
+        wireWhy(fb);
+      }
       renderHud();
       if (onAnswer) onAnswer(correct, res);
     }
@@ -113,6 +139,6 @@
   LAS.ui = LAS.ui || {};
   LAS.ui.components = {
     $: $, esc: esc, shuffle: shuffle, pct: pct, fmtTime: fmtTime, daysLeft: daysLeft, bar: bar,
-    toast: toast, xpPop: xpPop, hud: hud, renderHud: renderHud, mcQuestion: mcQuestion, LETTERS: LETTERS, srcLink: srcLink, lessonLink: lessonLink
+    toast: toast, xpPop: xpPop, hud: hud, renderHud: renderHud, mcQuestion: mcQuestion, LETTERS: LETTERS, srcLink: srcLink, lessonLink: lessonLink, whyHtml: whyHtml, wireWhy: wireWhy
   };
 })(window.LAS = window.LAS || {});

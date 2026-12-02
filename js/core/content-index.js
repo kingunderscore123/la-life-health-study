@@ -40,7 +40,7 @@
   });
   // Items carry a stable id (from the unit file), the outline objective, its domain, and the lesson section that teaches it.
   function mkItem(u, t, i, q, kind) {
-    return { id: q.id || (u + ':' + t + i), unit: u, topic: q.topic || 'General', kind: kind, situation: q.situation || '', q: q.q, choices: q.choices, answer: q.answer, explain: q.explain || '', source: q.source || '', objective: q.objective || '', domain: q.domain || '', section: q.section || '', fixed: !!q.fixed, scenarioLike: String(q.q || '').length >= 110 };
+    return { id: q.id || (u + ':' + t + i), unit: u, topic: q.topic || 'General', kind: kind, situation: q.situation || '', q: q.q, choices: q.choices, answer: q.answer, explain: q.explain || '', source: q.source || '', objective: q.objective || '', domain: q.domain || '', section: q.section || '', fixed: !!q.fixed, scenarioLike: String(q.q || '').length >= 110, why: Array.isArray(q.why) ? q.why : null };
   }
   // Mock exam bank: exam-style questions kept out of practice so the full mock stays fresh, plus the recovered original set.
   var mockRaw = window.MOCKBANK || { pool: [], original: null };
