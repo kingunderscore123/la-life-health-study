@@ -153,10 +153,10 @@
     if (scope && C().hasUnit(scope)) qz.scope = scope;
     main().innerHTML = '<section class="screen"><div class="screen-head"><div><p class="eyebrow">Practice</p><h1>Mini quiz</h1></div></div>' +
       '<div class="panel"><label class="field">Chapter<select id="qzScope">' + unitSelect(qz.scope, true) + '</select></label>' +
-      '<label class="field">Questions<select id="qzN">' + [5, 10, 20].map(function (n) { return '<option value="' + n + '"' + (qz.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field">Questions<select id="qzN">' + sizeOptions(quizPool().length) + '</select></label>' +
       '<div class="seg" role="group"><label><input type="radio" name="qzmode" value="random"' + (qz.mode === 'random' ? ' checked' : '') + '> Random</label><label><input type="radio" name="qzmode" value="missed"' + (qz.mode === 'missed' ? ' checked' : '') + '> Missed before</label><label><input type="radio" name="qzmode" value="unseen"' + (qz.mode === 'unseen' ? ' checked' : '') + '> Not seen yet</label></div>' +
       '<div class="row mt"><button class="btn primary" id="qzStart">Start</button><span class="muted small" id="qzCount"></span></div></div></section>';
-    var count = function () { var el = document.getElementById('qzCount'); if (el) el.textContent = quizPool().length + ' questions available'; };
+    var count = function () { var pool = quizPool(); var sel = document.getElementById('qzN'); if (sel) sel.innerHTML = sizeOptions(pool.length); var el = document.getElementById('qzCount'); if (el) el.textContent = pool.length + ' questions available'; };
     document.getElementById('qzScope').addEventListener('change', function () { qz.scope = this.value; count(); });
     document.getElementById('qzN').addEventListener('change', function () { qz.n = +this.value; });
     document.querySelectorAll('input[name=qzmode]').forEach(function (r) { r.addEventListener('change', function () { qz.mode = r.value; count(); }); });
@@ -171,6 +171,16 @@
       if (qz.mode === 'unseen') return !st.items[it.id];
       return true;
     });
+  }
+  // Question-count choices: 5, 10, 20, then larger steps, plus the whole set. Only sizes the set can fill are offered.
+  function sizeOptions(total) {
+    var steps = [5, 10, 20, 30, 40, 50, 75, 100, 150].filter(function (n) { return n < total; });
+    if (total > 0) steps.push(total);
+    if (steps.indexOf(qz.n) < 0) qz.n = steps.filter(function (s) { return s <= qz.n; }).pop() || steps[0] || total;
+    return steps.map(function (n) {
+      var label = n === total ? 'All ' + total + ' (whole set)' : String(n);
+      return '<option value="' + n + '"' + (qz.n === n ? ' selected' : '') + '>' + label + '</option>';
+    }).join('');
   }
   function quizStart() {
     var pool = quizPool();
